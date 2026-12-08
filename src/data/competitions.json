@@ -8,6 +8,14 @@
       "freeDance": "\"Clair de Lune\", Claude Debussy; \"Clair de Lune Poem\"",
       "results": [
         {
+          "place": 4,
+          "event": "2026 Challenger Series Golden Spin of Zagreb",
+          "isuName": "ISU CS Golden Spin of Zagreb 2026",
+          "rd": null,
+          "fd": null,
+          "total": null
+        },
+        {
           "place": 5,
           "event": "2026 Skate America (Grand Prix)",
           "isuName": "ISU GP saatva Skate America 2026",
@@ -337,7 +345,7 @@
             "score": 100.78,
             "place": 1
           },
-          "total": 168.0
+          "total": 168
         }
       ],
       "galleries": [
