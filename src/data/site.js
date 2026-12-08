@@ -1,6 +1,8 @@
 // Site-wide content. Edit here and every page updates.
 // Competition results live in ./competitions.json (kept up to date by scripts/update-competitions.mjs).
 
+import videosData from './videos.json';
+
 export const site = {
   name: 'Leah Neset & Artem Markelov',
   shortName: 'Neset & Markelov',
@@ -126,84 +128,11 @@ export const products = [
   { name: 'NM Pin', price: '$6', image: '/pin.png', url: 'https://square.link/u/dvjmIwfu', note: 'Enamel team logo pin' },
 ];
 
-// YouTube videos, newest first. Add new ones at the top of the right season.
-// `source` is the channel that uploaded it. `geo: true` = official ISU upload, which is blocked in the U.S.
-export const videos = [
-  {
-    season: '2026-2027',
-    items: [
-      { id: 'OeUyKDYxHwM', title: 'Skate America', segment: 'Rhythm Dance', source: 'Marta Hammond' },
-      { id: 'J4tH0RSH_IA', title: 'Nebelhorn Trophy', segment: 'Rhythm Dance', source: 'Figure Skating 22' },
-      { id: 'l6gzvjFCKSM', title: 'Nebelhorn Trophy', segment: 'Free Dance', source: 'Figure Skating 22' },
-      { id: 'osX3XFxYvR0', title: 'Lake Placid Ice Dance International', segment: 'Free Dance', source: 'Ice dance lover' },
-    ],
-  },
-  {
-    season: '2025-2026',
-    items: [
-      { id: 'ayvOiNIBrRw', title: 'U.S. Championships', segment: 'Free Dance', source: 'U.S. Figure Skating' },
-      { id: '3IKyQEBzU8A', title: 'U.S. Championships', segment: 'Rhythm Dance', source: 'U.S. Figure Skating' },
-      { id: 'BBlsn30dSmE', title: 'Golden Spin of Zagreb', segment: 'Free Dance', source: 'Figure Skating 22' },
-      { id: 'tjHFQkpIy9c', title: 'Golden Spin of Zagreb', segment: 'Rhythm Dance', source: 'Figure Skating 22' },
-      { id: 'cSObgp-vDK8', title: 'Denis Ten Memorial Challenge', segment: 'Free Dance', source: 'skating archive' },
-      { id: 'Li9PtfI3sU8', title: 'Denis Ten Memorial Challenge', segment: 'Rhythm Dance', source: 'skating archive' },
-    ],
-  },
-  {
-    season: '2024-2025',
-    items: [
-      { id: 'zkReYg7XIWA', title: 'Golden Spin of Zagreb', segment: 'Free Dance', source: 'yeah yo' },
-      { id: '3Q7s3VcONOs', title: 'Grand Prix de France', segment: 'Free Dance', source: 'Skating ISU', geo: true },
-      { id: 'aWjc3KngZ1I', title: 'Lombardia Trophy', segment: 'Free Dance', source: 'Figure Skating 22' },
-      { id: 'Ri1fC-Hr9XU', title: 'Lombardia Trophy', segment: 'Rhythm Dance', source: 'Figure Skating 22' },
-    ],
-  },
-  {
-    season: '2023-2024',
-    items: [
-      { id: 'eVHnn1c5yCU', title: 'World Junior Championships — gold', segment: 'Free Dance', source: 'Skating ISU', geo: true },
-      { id: '1fiWKBvX7zI', title: 'World Junior Championships', segment: 'Rhythm Dance', source: 'Skating ISU', geo: true },
-      { id: 'Y4eR6hayU1A', title: 'World Junior gold medal moment', segment: 'Highlight', source: 'U.S. Figure Skating' },
-      { id: 'QKvrKQIwaKA', title: 'Junior Grand Prix Final — gold', segment: 'Free Dance', source: 'Skating ISU', geo: true },
-      { id: 's1J6OeCI7Qg', title: 'Junior Grand Prix Final', segment: 'Rhythm Dance', source: 'Skating ISU', geo: true },
-      { id: 'Wi6DTxzMbNw', title: 'Junior Grand Prix Japan', segment: 'Free Dance' },
-      { id: 't6mNLvpmwO8', title: 'Junior Grand Prix Japan', segment: 'Rhythm Dance' },
-      { id: '4Klnd214Q3c', title: 'Junior Grand Prix Thailand', segment: 'Free Dance' },
-      { id: 'CXUPefEITmo', title: 'Junior Grand Prix Thailand', segment: 'Rhythm Dance' },
-      { id: 'pV2GkU_RXsE', title: 'Lake Placid Ice Dance International', segment: 'Free Dance' },
-      { id: 'YwfNn3J8PDc', title: 'Lake Placid Ice Dance International', segment: 'Rhythm Dance' },
-    ],
-  },
-  {
-    season: '2022-2023',
-    items: [
-      { id: '11qJREsCWtk', title: 'World Junior Championships', segment: 'Free Dance' },
-      { id: 'UB7IUqaiO0s', title: 'Bavarian Open', segment: 'Free Dance' },
-      { id: 'RDU6RErZdhg', title: 'Bavarian Open', segment: 'Rhythm Dance' },
-      { id: 'Ns35LdNJFMI', title: 'Junior Grand Prix Italy', segment: 'Free Dance' },
-      { id: '1SSJ9f3PqRA', title: 'Junior Grand Prix Italy', segment: 'Rhythm Dance' },
-    ],
-  },
-  {
-    season: '2021-2022',
-    items: [
-      { id: 'RwTmRjl6OI4', title: 'Junior Grand Prix Poland', segment: 'Free Dance' },
-      { id: 'VyWRTNyvEJU', title: 'Junior Grand Prix Poland', segment: 'Rhythm Dance' },
-      { id: 'P4p9Z343Dsk', title: 'Junior Grand Prix Russia', segment: 'Free Dance' },
-      { id: 'Ud98AGSB1Gg', title: 'Junior Grand Prix Russia', segment: 'Rhythm Dance' },
-      { id: '2KaMXuO9GGw', title: 'Lake Placid Ice Dance International', segment: 'Free Dance' },
-      { id: 'zDDiSayLG3U', title: 'Lake Placid Ice Dance International', segment: 'Rhythm Dance' },
-      { id: 'p4Zb6KzwH-w', title: 'On-ice perspective', segment: 'Free Dance' },
-    ],
-  },
-  {
-    season: '2020-2021',
-    items: [
-      { id: 'GXqUht4h2ig', title: 'U.S. Championships', segment: 'Free Dance' },
-      { id: 'vzWKGm_izTo', title: 'U.S. Championships', segment: 'Rhythm Dance' },
-    ],
-  },
-];
+// YouTube videos live in ./videos.json, newest first (kept up to date by scripts/update-videos.mjs).
+// Add new ones at the top of the right season. `source` is the channel that uploaded it.
+// `geo: true` = official ISU upload, which is blocked in the U.S.
+// To keep the updater from re-adding a video you removed, put its id in `hidden`.
+export const videos = videosData.seasons;
 
 // Interviews and features about the team.
 export const interviews = [

@@ -139,6 +139,28 @@ async function findResultsFolder(code) {
     return null;
 }
 
+// Challenger Series (and most other) results are hosted by the organizer, not by ISU. The
+// event's page on isu-skating.com links to them as "Detailed Results" once they are published.
+// "ISU CS Golden Spin of Zagreb 2026" -> isu-skating.com/figure-skating/events/eventdetail/isu-cs-golden-spin-of-zagreb-2026/
+async function findResultsOnIsuSite(isuName) {
+    const slugify = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const withoutSponsor = isuName.replace(/^(ISU\s+(?:GP|CS|JGP)\s+)((?:[a-z][\w-]*\s+)+)/, '$1'); // "ISU GP saatva Skate America" -> "ISU GP Skate America"
+    for (const slug of [...new Set([slugify(isuName), slugify(withoutSponsor)])]) {
+        let html;
+        try {
+            html = await get(`https://isu-skating.com/figure-skating/events/eventdetail/${slug}/`);
+        } catch {
+            continue;
+        }
+        // The page embeds its data as escaped JSON: \"link_text\":\"Detailed Results\", ... \"link_url\":\"https://...\"
+        const text = html.replace(/\\"/g, '"');
+        for (const m of text.matchAll(/"link_text":"([^"]*)"[^{}]{0,400}?"link_url":"([^"]+)"/g)) {
+            if (/result/i.test(m[1]) && /^https?:\/\//.test(m[2])) return m[2];
+        }
+    }
+    return null;
+}
+
 // Reads an ISU-format results folder (index.htm + SEGxxx.htm) and returns this team's scores.
 async function readEventResults(folderUrl, bioId) {
     const base = folderUrl.replace(/index\.htm$/i, '').replace(/\/?$/, '/');
@@ -239,16 +261,50 @@ async function main() {
         const known = new Set(all.filter((r) => r.isuName).map((r) => norm(r.isuName)));
         const list = await readCompetitionList(bioId);
         const fresh = list.filter((c) => !known.has(norm(c.isuName)));
-        if (!fresh.length) {
+        // Entries from the last two seasons that are still missing scores: results are often
+        // published a few days after placements, so keep retrying them every day.
+        const recentSeasons = new Set(data.seasons.map((s) => s.season).sort().reverse().slice(0, 2));
+        const incomplete = data.seasons
+            .filter((s) => recentSeasons.has(s.season))
+            .flatMap((s) => s.results)
+            .filter((r) => r.isuName && (!r.rd || !r.fd));
+        if (!fresh.length && !incomplete.length) {
             console.log('Competitions are up to date.');
             return;
         }
         const bio = await readBio(bioId);
+        for (const entry of incomplete) {
+            let folder = entry.resultsUrl || null;
+            if (!folder) {
+                const link = bio.links.find((l) => norm(l.text).startsWith(norm(entry.isuName)) || norm(entry.isuName).startsWith(norm(l.text)));
+                folder = link ? await findResultsFolder(link.code) : null;
+            }
+            if (!folder) folder = await findResultsOnIsuSite(entry.isuName);
+            if (!folder) {
+                console.log(`· still no results page for "${entry.isuName}" (add one with --url)`);
+                continue;
+            }
+            let ev;
+            try {
+                ev = await readEventResults(folder, bioId);
+            } catch (err) {
+                console.log(`· could not read ${folder}: ${err.message}`);
+                continue;
+            }
+            if (!ev.rd && !ev.fd) continue;
+            const before = JSON.stringify([entry.rd, entry.fd]);
+            if (ev.rd) entry.rd = ev.rd;
+            if (ev.fd) entry.fd = ev.fd;
+            entry.resultsUrl = folder;
+            if (ev.date && !entry.date) entry.date = ev.date.toISOString().slice(0, 10);
+            if (entry.rd && entry.fd) entry.total = Math.round((entry.rd.score + entry.fd.score) * 100) / 100;
+            if (JSON.stringify([entry.rd, entry.fd]) !== before) changes.push(describe(entry));
+        }
         for (const c of fresh) {
             const entry = { place: c.place, event: prettyName(c.isuName, c.category), isuName: c.isuName, rd: null, fd: null, total: null };
             let date = null;
             const link = bio.links.find((l) => norm(l.text).startsWith(norm(c.isuName)) || norm(c.isuName).startsWith(norm(l.text)));
-            const folder = link ? await findResultsFolder(link.code) : null;
+            const folder = (link ? await findResultsFolder(link.code) : null) || await findResultsOnIsuSite(c.isuName);
             if (folder) {
                 const ev = await readEventResults(folder, bioId);
                 date = ev.date;
@@ -264,6 +320,10 @@ async function main() {
         }
     }
 
+    if (!changes.length) {
+        console.log('No new results.');
+        return;
+    }
     console.log((DRY_RUN ? 'Would add/update:\n' : 'Added/updated:\n') + changes.map((c) => '  ' + c).join('\n'));
     if (process.env.GITHUB_STEP_SUMMARY) {
         await writeFile(process.env.GITHUB_STEP_SUMMARY, '### Competition results updated\n\n' + changes.map((c) => '- ' + c).join('\n') + '\n', { flag: 'a' });

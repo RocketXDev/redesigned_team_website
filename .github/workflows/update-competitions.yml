@@ -1,7 +1,9 @@
-name: Update competition results
+name: Update competition results and videos
 
-# Checks the team's ISU results page every day and commits any new competitions
-# to src/data/competitions.json. The push triggers a normal redeploy (e.g. on Vercel).
+# Every day: checks the team's ISU results page for new competitions (and fills in scores that
+# were missing), then searches YouTube for new program videos. Changes are committed to
+# src/data/competitions.json and src/data/videos.json; the push triggers a normal redeploy.
+# Video search needs a YOUTUBE_API_KEY repository secret; without it that step is skipped.
 on:
   schedule:
     - cron: "0 14 * * *" # every day at 14:00 UTC
@@ -41,6 +43,13 @@ jobs:
           if [ -n "$EVENT" ]; then set -- "$@" --event "$EVENT"; fi
           node scripts/update-competitions.mjs "$@"
 
+      - name: Find new videos on YouTube
+        if: ${{ !github.event.inputs.url }}
+        continue-on-error: true # a YouTube hiccup shouldn't block new results from publishing
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: node scripts/update-videos.mjs
+
       - name: Commit changes
         run: |
           if git diff --quiet; then
@@ -49,6 +58,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
-          git add src/data/competitions.json
-          git commit -m "Update competition results from ISU"
+          git add src/data/competitions.json src/data/videos.json
+          git commit -m "Update competition results and videos"
           git push
